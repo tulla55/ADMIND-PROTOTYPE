@@ -256,7 +256,7 @@ export function AppShell() {
   const can = useCan()
   const carry = useCarryParams()
   const [paletteOpen, setPaletteOpen] = useState(false)
-  const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem(RAIL_KEY) !== '0' } catch { return true } })
+  const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem(RAIL_KEY) === '1' } catch { return false } })
   const toggleRail = () => setCollapsed((v) => { try { localStorage.setItem(RAIL_KEY, v ? '0' : '1') } catch { /* ignore */ } return !v })
   const slug = routeSlug ?? (loc.pathname.startsWith('/settings') ? lastWs() ?? undefined : undefined)
   useEffect(() => { if (routeSlug) rememberWs(routeSlug) }, [routeSlug])
