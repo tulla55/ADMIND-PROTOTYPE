@@ -18,7 +18,7 @@ function Shell({ icon, title, body, action, compact }: { icon: ReactNode; title:
   )
 }
 
-/** Connected, but nothing in range. Distinct from zero performance and from "not connected". */
+/** Connected, but nothing in this date range. Not the same as zero performance or "not connected". */
 export const EmptyState = ({ title = 'No data in this range', body = 'The source is connected but returned nothing for these dates.', action, compact }: { title?: string; body?: ReactNode; action?: ReactNode; compact?: boolean }) =>
   <Shell icon={<Inbox size={18} />} title={title} body={body} action={action} compact={compact} />
 
@@ -47,7 +47,7 @@ export function ErrorPanel({ error, onRetry, compact }: { error: unknown; onRetr
   )
 }
 
-/** Renders loading / error / empty / data for one query. Each panel owns its query so one failure never blanks a page. */
+/** Shows loading, error, empty or data for one query. Each panel has its own query, so one failure doesn't blank the page. */
 export function QueryState<T>({ q, skeleton, isEmpty, empty, children, compact }: {
   q: UseQueryResult<T>; skeleton?: ReactNode; isEmpty?: (d: T) => boolean; empty?: ReactNode; children: (d: T) => ReactNode; compact?: boolean
 }) {

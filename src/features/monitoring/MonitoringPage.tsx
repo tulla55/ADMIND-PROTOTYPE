@@ -33,7 +33,7 @@ const GROUPS = [...new Set(TEMPLATES.map((t) => t.group))]
 function TokenSentence({ text }: { text: string }) {
   return <>{text.split(/(\[[^\]]+\])/).map((p, i) => p.startsWith('[') ? <span key={i} className="font-mono text-[0.75rem] text-brand-600">{p}</span> : <span key={i}>{p}</span>)}</>
 }
-const condText = (c: RuleCondition) => c.count === 'pct_change' ? `${c.op === 'above' ? 'rises more than' : 'drops more than'} ${Math.abs(c.value)}% vs previous period` : `is ${c.op} ${fmtMetric(c.metric, c.value, 'KES', false)}`
+const condText = (c: RuleCondition) => c.count === 'pct_change' ? `${c.op === 'above' ? 'rises more than' : 'drops more than'} ${Math.abs(c.value)}% vs previous period` : `is ${c.op} ${fmtMetric(c.metric, c.value, 'USD', false)}`
 
 // ---------- Builder ----------
 function RuleBuilder({ slug, initial, open, onClose }: { slug: string; initial?: Partial<AlertRuleInput>; open: boolean; onClose: () => void }) {
@@ -153,7 +153,7 @@ function RuleCard({ rule, onDelete, campName }: { rule: AlertRule; onDelete: () 
           )}
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="tabular text-[1.25rem] font-semibold">{fmtMetric(first.metric, st.current, 'KES')}</span>
+          <span className="tabular text-[1.25rem] font-semibold">{fmtMetric(first.metric, st.current, 'USD')}</span>
           {delta !== undefined && <span className={cn('tabular text-[0.75rem] font-medium', delta >= 0 ? 'text-good-700' : 'text-bad-700')}>{delta >= 0 ? '+' : ''}{delta.toFixed(1)}% vs prior 7 days</span>}
         </div>
       </div>

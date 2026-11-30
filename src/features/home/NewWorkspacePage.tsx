@@ -16,7 +16,7 @@ export default function NewWorkspacePage() {
   const nav = useNavigate()
   const create = useCreateWorkspace()
   const [step, setStep] = useState(0)
-  const [f, setF] = useState({ name: '', legalClient: '', currency: 'KES', language: 'English', category: '', positioning: '', competitors: '', primaryKpis: [] as MetricKey[] })
+  const [f, setF] = useState({ name: '', legalClient: '', currency: 'USD', language: 'English', category: '', positioning: '', competitors: '', primaryKpis: [] as MetricKey[] })
   const fieldErr = create.error instanceof ApiError ? (create.error.details?.field as string | undefined) : undefined
   const steps = ['Client', 'Brand context', 'Goals & KPIs']
 
@@ -39,7 +39,7 @@ export default function NewWorkspacePage() {
             </Field>
             <Field label="Legal client"><Input value={f.legalClient} onChange={(e) => setF({ ...f, legalClient: e.target.value })} placeholder="Registered company name" /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Default currency"><Select className="w-full" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })}><option>KES</option><option>USD</option><option>UGX</option><option>TZS</option></Select></Field>
+              <Field label="Default currency"><Select className="w-full" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })}><option>USD</option><option>KES</option><option>UGX</option><option>TZS</option></Select></Field>
               <Field label="Language"><Select className="w-full" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })}><option>English</option><option>Swahili</option><option>French</option></Select></Field>
             </div>
           </>)}

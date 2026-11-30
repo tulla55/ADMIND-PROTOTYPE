@@ -22,7 +22,7 @@ const add = (a: Acc, r: MetricRow) => { for (const k of BASE) a[k as keyof Acc] 
 function derive(a: Acc): Partial<Record<MetricKey, number>> {
   return {
     ...a,
-    // A zero base gives undefined (shown as —) rather than 0.00% / KES 0, which looked like real results.
+    // A zero base gives undefined (shown as —). 0.00% or $0 would look like a real result.
     ctr: ratio(a.clicks, a.impressions, 100),
     cpc: ratio(a.spend, a.clicks),
     cpm: ratio(a.spend, a.impressions, 1000),
@@ -290,13 +290,13 @@ export default function ReportBuilderPage() {
                               </button>
                             </td>
                             {dims.slice(1).map((d) => <td key={d} className={cn('px-4 text-ink-faint', pad)}>All</td>)}
-                            {metrics.map((m) => <td key={m} className={cn('tabular px-4 text-right font-medium last:pr-6', pad)}>{fmtMetric(m, g.total[m], 'KES', false)}</td>)}
+                            {metrics.map((m) => <td key={m} className={cn('tabular px-4 text-right font-medium last:pr-6', pad)}>{fmtMetric(m, g.total[m], 'USD', false)}</td>)}
                           </tr>
                           {hasChildren && !isCollapsed && g.rows.map((r) => (
                             <tr key={r.key} className="border-b border-line/50">
                               <td className={cn('px-4 pl-6', pad)} />
                               {dims.slice(1).map((d) => <td key={d} className={cn('whitespace-nowrap px-4 text-ink-soft', pad)}>{label(d, r.dims[d])}</td>)}
-                              {metrics.map((m) => <td key={m} className={cn('tabular px-4 text-right last:pr-6', pad)}>{fmtMetric(m, r.m[m], 'KES', false)}</td>)}
+                              {metrics.map((m) => <td key={m} className={cn('tabular px-4 text-right last:pr-6', pad)}>{fmtMetric(m, r.m[m], 'USD', false)}</td>)}
                             </tr>
                           ))}
                         </Fragment>
@@ -308,7 +308,7 @@ export default function ReportBuilderPage() {
                     <tfoot>
                       <tr className="border-t border-line">
                         <td colSpan={Math.max(dims.length, 1)} className="px-6 py-3.5 text-ink-soft">Results from {groups.length} {dims[0] ? DIM_LABEL[dims[0]].toLowerCase() + (groups.length === 1 ? '' : 's') : 'total'}</td>
-                        {metrics.map((m) => <td key={m} className="tabular px-4 py-3.5 text-right font-semibold last:pr-6">{fmtMetric(m, grand[m], 'KES', false)}</td>)}
+                        {metrics.map((m) => <td key={m} className="tabular px-4 py-3.5 text-right font-semibold last:pr-6">{fmtMetric(m, grand[m], 'USD', false)}</td>)}
                       </tr>
                     </tfoot>
                   )}

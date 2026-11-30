@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-// Admind: lavender backdrop, one white app frame, hairline-bordered cards, a single green accent, Inter type.
+// Theme: one green accent, Inter for type, thin-bordered cards.
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
@@ -10,12 +10,12 @@ export default {
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
-        // One full shade darker than v6: soft ≈ 8:1, faint ≈ 6:1 on white, so secondary copy holds up on dim office monitors.
+        // Secondary text is a shade darker so it stays readable on dim screens.
         ink: { DEFAULT: '#14162B', mid: '#33364B', soft: '#4B4F66', faint: '#5E6278' },
         line: '#E9EAF0',
         paper: '#F8F9FB',
         canvas: '#E7ECE8',
-        // "marker" is kept as a token name so older classes still resolve; it is the green accent now.
+        // "marker" is the old name for the green accent. Kept so older classes still work.
         marker: { DEFAULT: '#15965F', soft: '#E8F5EE' },
         surface: { DEFAULT: '#ffffff', muted: '#F8F9FB', sunken: '#F2F3F7' },
         brand: { 50: '#EAF6EF', 100: '#D3EDDF', 200: '#A8DBBF', 500: '#15965F', 600: '#107F50', 700: '#0C6640' },
@@ -32,7 +32,7 @@ export default {
       },
       boxShadow: {
         card: '0 0 0 1px #E9EAF0, 0 1px 2px rgba(16,24,40,0.04)',
-        // Primary KPIs sit one step above ordinary cards so the top of a page has an anchor.
+        // KPI cards get a slightly stronger shadow.
         kpi: '0 0 0 1px #E1E3EB, 0 1px 2px rgba(16,24,40,0.05), 0 8px 20px -12px rgba(20,22,43,0.22)',
         pop: '0 2px 6px rgba(34,37,63,0.05), 0 24px 48px -16px rgba(34,37,63,0.18)',
         sheet: '-24px 0 60px -20px rgba(34,37,63,0.25)',

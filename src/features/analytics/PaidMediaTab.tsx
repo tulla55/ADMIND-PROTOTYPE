@@ -24,7 +24,7 @@ export function PaidMediaTab() {
   }))
   const cols: ColumnDef<MetricRow, any>[] = [
     { accessorKey: 'platform', header: 'Platform', enableHiding: false, cell: (i) => <span className="inline-flex items-center gap-2 font-medium"><ProviderDot provider={i.getValue() as ProviderKey} />{PROVIDER_LABEL[i.getValue() as ProviderKey]}</span> },
-    { accessorKey: 'spend', header: 'Spend', meta: { numeric: true }, cell: (i) => fmtMoney(i.getValue(), 'KES', { compact: true }) },
+    { accessorKey: 'spend', header: 'Spend', meta: { numeric: true }, cell: (i) => fmtMoney(i.getValue(), 'USD', { compact: true }) },
     { accessorKey: 'impressions', header: 'Impressions', meta: { numeric: true }, cell: (i) => fmtNum(i.getValue(), { compact: true }) },
     { accessorKey: 'clicks', header: 'Clicks', meta: { numeric: true }, cell: (i) => fmtNum(i.getValue()) },
     { accessorKey: 'ctr', header: 'CTR', meta: { numeric: true }, cell: (i) => fmtPct(metricValue(i.row.original, 'ctr')) },
@@ -63,8 +63,8 @@ export function PaidMediaTab() {
             <BarChart data={placement.data?.rows} margin={{ left: 8, right: 8 }}>
               <CartesianGrid {...gridProps} />
               <XAxis dataKey="placement" {...axisProps} />
-              <YAxis {...axisProps} tickFormatter={(v) => fmtMetric('spend', v).replace('KES ', '')} width={48} />
-              <Tooltip formatter={(v) => fmtMetric('spend', Number(v), 'KES', false)} />
+              <YAxis {...axisProps} tickFormatter={(v) => fmtMetric('spend', v).replace('$', '')} width={48} />
+              <Tooltip formatter={(v) => fmtMetric('spend', Number(v), 'USD', false)} />
               <Bar dataKey="spend" fill="#15965F" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

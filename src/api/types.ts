@@ -1,5 +1,5 @@
-// API contract types. In production these are generated from the NestJS OpenAPI spec
-// (openapi-typescript). Kept hand-written here so the mock and the UI share one contract.
+// API types. In production these would be generated from the backend's OpenAPI spec.
+// Written by hand here so the mock and the UI share one contract.
 
 export type ProviderKey = 'meta' | 'google_ads' | 'tiktok' | 'ga4' | 'gsc' | 'eskimi' | 'ipsos' | 'upload'
 export type HealthState = 'ok' | 'partial' | 'no_data' | 'stale' | 'error'

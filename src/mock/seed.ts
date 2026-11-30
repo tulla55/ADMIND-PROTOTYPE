@@ -1,6 +1,5 @@
-// Deterministic seed data for the mock backend. Shapes follow the target system design:
-// accounts carry explicit health states, facts are campaign-day grain in source currency (USD),
-// and billed cost / KES are derived at query time from dated FX + markups.
+// Seed data for the mock backend.
+// Facts are one row per campaign per day, in USD. Billed cost is worked out when you query.
 import type {
   Campaign, HealthState, Invitation, NotificationSettings, Objective, PermissionKey, ProviderKey,
   ReportPack, Role, Target, Upload, User, Workspace,
@@ -9,7 +8,8 @@ import type {
 export const TODAY = '2026-11-27'
 export const DATA_THROUGH = '2026-11-25'
 export const FACTS_FROM = '2026-05-01'
-export const FX_USD_KES = 129.4
+// Everything is shown in USD, so there's no conversion (rate of 1).
+export const FX_TO_DISPLAY = 1
 export const ORG_MARKUP_PCT = 15
 
 function mulberry32(seed: number) {
@@ -40,7 +40,7 @@ const ws = (
   slug: string, name: string, category: string, status: Workspace['status'], primaryKpis: Workspace['primaryKpis'],
   counts: Workspace['counts'] = { briefs: 0, plans: 0, blueprints: 0, tasks: 0 },
 ): Omit<Workspace, 'health' | 'dataThrough' | 'connectedSources'> => ({
-  id: `ws_${slug}`, slug, name, legalClient: `${name} Ltd`, currency: 'KES', language: 'English',
+  id: `ws_${slug}`, slug, name, legalClient: `${name} Ltd`, currency: 'USD', language: 'English',
   status, category, primaryKpis, counts,
 })
 
@@ -50,7 +50,6 @@ export const workspaces = [
   ws('naivas', 'Naivas Limited', 'Retail', 'active', ['conversions', 'clicks', 'spend']),
   ws('axis', 'Axis', 'Personal care', 'draft', ['impressions']),
   ws('bank-of-africa', 'Bank of Africa', 'Banking', 'draft', ['leads']),
-  ws('belva', 'Belva', 'Agency', 'draft', ['impressions']),
   ws('britam', 'Britam', 'Insurance', 'draft', ['leads']),
   ws('liberty', 'Liberty Insurance', 'Insurance', 'draft', ['leads']),
   ws('mozilla', 'Mozilla', 'Technology', 'draft', ['installs']),
@@ -80,7 +79,7 @@ export const accounts: Account[] = [
   { id: 'acc_co_gsc', workspace: 'co-op-bank', provider: 'gsc', name: 'Search Console · co-opbank.co.ke', state: 'stale', reason: 'last_success_over_24h', lastSuccessAt: '2026-11-24T03:00:00Z' },
   { id: 'acc_nv_meta', workspace: 'naivas', provider: 'meta', name: 'Meta · Naivas', state: 'ok', lastSuccessAt: '2026-11-26T05:02:00Z' },
   { id: 'acc_nv_google', workspace: 'naivas', provider: 'google_ads', name: 'Google Ads · Naivas', state: 'partial', reason: 'some_rows_failed', lastSuccessAt: '2026-11-26T05:30:00Z' },
-  { id: 'acc_unassigned_eskimi', workspace: null, provider: 'eskimi', name: 'Eskimi · Belva DSP', state: 'no_data', reason: 'not_assigned' },
+  { id: 'acc_unassigned_eskimi', workspace: null, provider: 'eskimi', name: 'Eskimi · DSP', state: 'no_data', reason: 'not_assigned' },
 ]
 
 // ---------- Campaigns ----------
@@ -207,11 +206,11 @@ export const roles: Role[] = [
 ]
 
 export const users: User[] = [
-  { id: 'u_antony', name: 'Antony T.', email: 'antony@belvadigital.com', roleIds: ['r_admin'], workspaces: workspaces.map((w) => w.slug), clientLimits: {}, lastActiveAt: '2026-11-27T05:00:00Z' },
+  { id: 'u_antony', name: 'Antony T.', email: 'antony@admind.com', roleIds: ['r_admin'], workspaces: workspaces.map((w) => w.slug), clientLimits: {}, lastActiveAt: '2026-11-27T05:00:00Z' },
   { id: 'u_lavine', name: 'Lavine Okech', email: 'lavine@mediapal.net', roleIds: ['r_partner', 'r_mm'], workspaces: ['blueband', 'co-op-bank'], clientLimits: {}, lastActiveAt: '2026-11-26T14:20:00Z' },
   { id: 'u_grace', name: 'Grace Wanjiru', email: 'grace@naivas.co.ke', roleIds: ['r_client_viewer'], workspaces: ['naivas'], clientLimits: { naivas: { exports: false, insights: true } }, lastActiveAt: '2026-11-25T08:10:00Z' },
-  { id: 'u_peter', name: 'Peter Mwangi', email: 'peter@belvadigital.com', roleIds: ['r_adops'], workspaces: ['blueband', 'naivas'], clientLimits: {}, lastActiveAt: '2026-11-26T10:00:00Z' },
-  { id: 'u_super', name: 'Ops Owner', email: 'ops@belvadigital.com', roleIds: ['r_super'], workspaces: [], clientLimits: {} },
+  { id: 'u_peter', name: 'Peter Mwangi', email: 'peter@admind.com', roleIds: ['r_adops'], workspaces: ['blueband', 'naivas'], clientLimits: {}, lastActiveAt: '2026-11-26T10:00:00Z' },
+  { id: 'u_super', name: 'Ops Owner', email: 'ops@admind.com', roleIds: ['r_super'], workspaces: [], clientLimits: {} },
 ]
 
 export const PERSONAS = [
@@ -223,12 +222,12 @@ export const PERSONAS = [
 
 export const invitations: Invitation[] = [
   { id: 'inv1', email: 'marketing@naivas.co.ke', roleId: 'r_client_admin', workspaces: ['naivas'], status: 'pending', sentAt: '2026-11-24T09:00:00Z', expiresAt: '2026-12-01T09:00:00Z' },
-  { id: 'inv2', email: 'dennis@belvadigital.com', roleId: 'r_mm', workspaces: ['blueband', 'co-op-bank'], status: 'accepted', sentAt: '2026-11-10T09:00:00Z', expiresAt: '2026-11-17T09:00:00Z' },
+  { id: 'inv2', email: 'dennis@admind.com', roleId: 'r_mm', workspaces: ['blueband', 'co-op-bank'], status: 'accepted', sentAt: '2026-11-10T09:00:00Z', expiresAt: '2026-11-17T09:00:00Z' },
   { id: 'inv3', email: 'old.contact@britam.com', roleId: 'r_client_viewer', workspaces: ['britam'], status: 'revoked', sentAt: '2026-10-20T09:00:00Z', expiresAt: '2026-10-27T09:00:00Z' },
 ]
 
 export const notificationSettings: Record<string, NotificationSettings> = Object.fromEntries(
-  workspaces.map((w) => [w.slug, { riskAlerts: w.status === 'active', showAlertsToClients: false, weeklyDigest: w.status === 'active', digestRecipients: ['antony@belvadigital.com'], segments: [] }]),
+  workspaces.map((w) => [w.slug, { riskAlerts: w.status === 'active', showAlertsToClients: false, weeklyDigest: w.status === 'active', digestRecipients: ['antony@admind.com'], segments: [] }]),
 )
 
 export const reportPacks = (slug: string): ReportPack[] => {

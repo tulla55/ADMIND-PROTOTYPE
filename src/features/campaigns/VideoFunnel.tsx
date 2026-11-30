@@ -15,7 +15,7 @@ export function VideoFunnel({ rows }: { rows: Row[] }) {
       <CardHeader title="Video funnel" subtitle={`${video.length} video campaign${video.length > 1 ? 's' : ''} · share of impressions at each step`} />
       <div className="space-y-2 p-5">
         {steps.map(([label, v], i) => {
-          // barPct/ratio give 0/undefined for an empty funnel: grey track and —, never NaN% or a full bar.
+          // An empty funnel gives 0/undefined here, so we show a grey track and —, never NaN% or a full bar.
           const w = barPct(v, f.impressions)
           return (
             <div key={label} className="flex items-center gap-3">

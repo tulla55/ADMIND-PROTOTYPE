@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { BarChart3, Bell, BellRing, Menu, X, ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, ChevronsUpDown, Database, FileText, Home, LayoutGrid, Megaphone, Search, Settings, Sparkles, Table2, Zap } from 'lucide-react'
+import { BarChart3, Bell, BellRing, Menu, X, ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, ChevronsUpDown, Database, FileText, Home, KeyRound, LayoutGrid, LogOut, Megaphone, Search, Settings, Table2, Zap } from 'lucide-react'
 import { useAckAlert, useAlertRules, useAlerts, useHealth, useMe, useWorkspaces } from '@/api/hooks'
 import type { PermissionKey } from '@/api/types'
 import { CAMPAIGNS_PAGE_PERMS, useCan } from '@/lib/permissions'
@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui'
 import { HealthBadge, ProviderDot } from '@/components/data'
 import { CommandPalette } from '@/features/ask/CommandPalette'
 import { PERSONAS } from '@/mock/seed'
-import { getMockUserId, setMockUserId } from '@/mock/server'
+import { setMockUserId } from '@/mock/server'
 
 const LAST_WS = 'admind.lastWorkspace'
 const rememberWs = (slug: string) => { try { localStorage.setItem(LAST_WS, slug) } catch { /* ignore */ } }
@@ -34,7 +34,7 @@ function NavItem({ to, icon, label, end, collapsed, badge }: { to: string; icon:
     </NavLink>
   )
 }
-/** Alerts link with a live count: triggered custom alerts plus raised system alerts, the same numbers the Alerts page shows. */
+/** Alerts link with a live count: custom alerts that fired plus system alerts, matching the Alerts page. */
 function AlertsNavItem({ slug, collapsed }: { slug: string; collapsed?: boolean }) {
   const rules = useAlertRules(slug)
   const sys = useAlerts(slug)
@@ -58,7 +58,7 @@ function WorkspaceSwitcher({ slug, collapsed }: { slug?: string; collapsed?: boo
     <div className="relative">
       <button onClick={() => setOpen((v) => !v)} title={collapsed ? current?.name ?? 'All workspaces' : undefined}
         className={cn('flex w-full items-center gap-2.5 rounded-xl border border-line bg-white text-left transition-colors hover:border-brand-200', collapsed ? 'justify-center p-1.5' : 'px-2.5 py-2')}>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-violet-500 text-[0.8125rem] font-semibold text-white">{initial}</span>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-500 text-[0.8125rem] font-semibold text-white">{initial}</span>
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1">
@@ -132,7 +132,7 @@ function AlertsBell({ slug }: { slug: string }) {
   )
 }
 
-/** Workspace-wide data health, always in the top bar so it reads the same on every page. */
+/** Data health for the workspace, shown in the top bar on every page. */
 function DataStatus({ slug }: { slug: string }) {
   const { data } = useHealth(slug)
   const [open, setOpen] = useState(false)
@@ -198,12 +198,14 @@ function PersonaSwitcher() {
     const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
     document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h)
   }, [open])
-  const current = getMockUserId()
+  const can = useCan()
+  const itemCls = 'flex items-center gap-3 rounded-xl px-3 py-2 text-[0.875rem] text-ink hover:bg-surface-sunken'
+  const logout = () => { setOpen(false); setMockUserId(PERSONAS[0].userId); qc.clear(); nav('/') }
   return (
     <div ref={ref} className="relative">
       <button onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}
         className="flex h-8 items-center gap-2 rounded-xl pl-0.5 pr-1.5 hover:bg-surface-sunken">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-[0.75rem] font-semibold text-white">{me?.user.avatarInitials}</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500 text-[0.75rem] font-semibold text-white">{me?.user.avatarInitials}</span>
         <span className="hidden text-left leading-tight lg:block">
           <span className="block text-[0.7812rem] font-medium text-ink">{me?.user.name ?? '…'}</span>
           <span className="block text-[0.6875rem] text-ink-faint">{me?.roles[0]?.name ?? ''}</span>
@@ -212,20 +214,12 @@ function PersonaSwitcher() {
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-40 mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white p-2 shadow-pop">
-          <p className="px-3 pb-1 pt-2 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-ink-faint">Demo: view as</p>
-          {PERSONAS.map((p) => {
-            const [name, role] = p.label.split(' — ')
-            return (
-              <button key={p.userId} role="menuitemradio" aria-checked={p.userId === current}
-                onClick={() => { setOpen(false); if (p.userId !== current) { setMockUserId(p.userId); qc.clear(); nav('/') } }}
-                className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left', p.userId === current ? 'bg-brand-50' : 'hover:bg-surface-sunken')}>
-                <span className={cn('flex h-8 w-8 items-center justify-center rounded-lg text-[0.6875rem] font-semibold', p.userId === current ? 'bg-brand-500 text-white' : 'bg-surface-sunken text-ink-soft')}>{name.slice(0, 2).toUpperCase()}</span>
-                <span className="min-w-0 leading-tight"><span className="block text-[0.8125rem] font-medium text-ink">{name}</span><span className="block truncate text-[0.6875rem] text-ink-faint">{role}</span></span>
-              </button>
-            )
-          })}
+          <p className="truncate px-3 pb-1.5 pt-2 text-[0.8125rem] text-ink-soft">{me?.user.email}</p>
+          {can('nav.settings') && <Link role="menuitem" to="/settings/security" onClick={() => setOpen(false)} className={itemCls}><KeyRound size={16} /> Account security</Link>}
+          {can('admin.notifications') && <Link role="menuitem" to="/settings/notifications" onClick={() => setOpen(false)} className={itemCls}><BellRing size={16} /> Notification preferences</Link>}
+          {can('nav.settings') && <Link role="menuitem" to="/settings" onClick={() => setOpen(false)} className={itemCls}><Settings size={16} /> Settings</Link>}
           <div className="my-1 h-px bg-line" />
-          <Link to="/settings/users" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-[0.8125rem] text-ink-soft hover:bg-surface-sunken hover:text-ink"><Settings size={14} /> Account settings</Link>
+          <button role="menuitem" onClick={logout} className={cn(itemCls, 'w-full text-bad-700')}><LogOut size={16} /> Logout</button>
         </div>
       )}
     </div>
@@ -267,7 +261,7 @@ export function AppShell() {
   }, [])
   const desktop = useMediaQuery(DESKTOP_QUERY)
   const [navOpen, setNavOpen] = useState(false)
-  // Close the mobile drawer on navigation, and whenever we grow back to desktop.
+  // Close the mobile menu when you navigate or the screen grows back to desktop.
   const [lastPath, setLastPath] = useState(loc.pathname)
   if (lastPath !== loc.pathname) { setLastPath(loc.pathname); setNavOpen(false) }
   useEffect(() => {
@@ -278,7 +272,7 @@ export function AppShell() {
   const show = (p: PermissionKey) => !!slug && can(p, slug)
   const showCampaigns = CAMPAIGNS_PAGE_PERMS.some(show)
   const base = `/w/${slug}`
-  // The icon rail is a desktop affordance; the mobile drawer always shows labels.
+  // The icon-only sidebar is desktop only. The mobile menu always shows labels.
   const c = desktop && collapsed
   const drawerOpen = !desktop && navOpen
 
@@ -291,12 +285,12 @@ export function AppShell() {
           'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:w-[17rem] max-lg:px-4 max-lg:shadow-sheet max-lg:transition-transform max-lg:duration-200',
           drawerOpen ? 'max-lg:translate-x-0' : 'max-lg:-translate-x-full max-lg:shadow-none',
           'lg:transition-[width] lg:duration-200', c ? 'lg:w-[4.5rem] lg:px-3' : 'lg:w-[15.5rem] lg:px-4')}>
-        {/* Same 56px as the top bar so the two tiers line up across the frame. */}
+        {/* Same 56px height as the top bar so the two line up. */}
         <div className={cn('mb-3 flex h-[56px] shrink-0 items-center', c ? 'justify-center' : 'justify-between pl-1.5')}>
           {!c && (
-            <Link to="/" className="flex items-center gap-2" aria-label="Admind home">
-              <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500"><span className="h-2.5 w-2.5 rounded-full bg-white" /></span>
-              <span className="text-[1.25rem] font-semibold tracking-tight text-ink">admind</span>
+            <Link to="/" className="flex items-center gap-2" aria-label="AdMind home">
+              <img src="/favicon.svg" alt="" className="h-7 w-auto" />
+              <span className="text-[1.25rem] font-semibold tracking-tight text-ink">AdMind</span>
             </Link>
           )}
           {desktop ? (
@@ -346,17 +340,17 @@ export function AppShell() {
         </nav>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col bg-paper">
-          {/* Global utility bar: where you are + things that are the same on every page. Page controls live in each page's header. */}
+          {/* Top bar: where you are, plus things that are the same on every page. Page controls live in each page's header. */}
           <header className="flex h-[56px] shrink-0 items-center gap-2 border-b border-line bg-white px-3 sm:gap-3 sm:px-6">
             <button onClick={() => setNavOpen(true)} aria-label="Open menu" aria-controls="app-nav" aria-expanded={drawerOpen} className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-surface-sunken hover:text-ink lg:hidden"><Menu size={18} /></button>
             <Crumbs slug={routeSlug} />
             <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
               {routeSlug && <DataStatus slug={routeSlug} />}
               <button onClick={() => setPaletteOpen(true)} className="hidden h-8 w-56 items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-white px-3 text-[0.8125rem] text-ink-faint hover:border-brand-200 md:flex">
-                <Search size={14} className="shrink-0" /> Search or ask Admind
-                <span className="ml-auto inline-flex items-center gap-0.5 rounded-md bg-surface-sunken px-1.5 text-[0.6562rem] leading-5"><Sparkles size={10} />⌘K</span>
+                <Search size={14} className="shrink-0" /> Search or ask AdMind
+                <span className="ml-auto inline-flex items-center gap-0.5 rounded-md bg-surface-sunken px-1.5 text-[0.6562rem] leading-5">⌘K</span>
               </button>
-              <button onClick={() => setPaletteOpen(true)} aria-label="Search or ask Admind" className="flex h-8 w-8 items-center justify-center rounded-xl border border-line text-ink-soft hover:text-ink md:hidden"><Search size={14} /></button>
+              <button onClick={() => setPaletteOpen(true)} aria-label="Search or ask AdMind" className="flex h-8 w-8 items-center justify-center rounded-xl border border-line text-ink-soft hover:text-ink md:hidden"><Search size={14} /></button>
               {routeSlug && <AlertsBell slug={routeSlug} />}
               <div className="mx-1 hidden h-6 w-px bg-line sm:block" />
               <PersonaSwitcher />

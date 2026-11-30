@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import type { CostMode, ProviderKey } from '@/api/types'
 
-/** "Today" for the data: the mock ledger's latest complete day. */
+/** "Today" for the data: the latest complete day in the mock data. */
 export const DATA_TODAY = '2026-11-25'
 
 export const addDays = (iso: string, n: number) => {
@@ -35,7 +35,7 @@ export interface Filters {
   platform: ProviderKey[]
 }
 
-/** Global filters live in the URL so every view is shareable and Back works. */
+/** Filters live in the URL, so views can be shared and Back works. */
 export function useFilters() {
   const [sp, setSp] = useSearchParams()
   const filters: Filters = useMemo(() => {

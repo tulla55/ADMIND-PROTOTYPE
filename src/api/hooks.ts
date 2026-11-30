@@ -6,8 +6,8 @@ import type {
   NotificationSettings, Pacing, PermissionKey, ReportPack, Role, SyncRun, Target, Upload, User, Workspace,
 } from './types'
 
-// Every workspace-scoped key starts with ['ws', slug] so a workspace switch never mixes caches,
-// and Refresh can invalidate one workspace in a single call.
+// Every workspace query key starts with ['ws', slug], so switching workspace never mixes caches
+// and Refresh can clear one workspace in a single call.
 export const qk = {
   me: ['me'] as const,
   workspaces: ['workspaces'] as const,

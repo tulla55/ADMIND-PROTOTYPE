@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, Line, LineChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useMetrics } from '@/api/hooks'
 import type { MetricRow, ProviderKey } from '@/api/types'
 import { useFilters } from '@/lib/filters'
@@ -37,14 +37,22 @@ export function DigitalTab() {
       </div>
       <ChartCard title="Clicks by platform" subtitle={`By ${grain}`} data={pivoted} loading={series.isPending} error={series.error}>
         <ResponsiveContainer height={260}>
-          <LineChart data={pivoted} margin={{ left: 8, right: 8 }}>
-            <CartesianGrid {...gridProps} />
+          <AreaChart data={pivoted} margin={{ left: 8, right: 8 }}>
+            <defs>
+              {platforms.map((p) => (
+                <linearGradient key={p} id={`clicks-${p}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={PROVIDER_CHART[p]} stopOpacity={0.45} />
+                  <stop offset="100%" stopColor={PROVIDER_CHART[p]} stopOpacity={0.02} />
+                </linearGradient>
+              ))}
+            </defs>
+            <CartesianGrid {...gridProps} strokeDasharray="3 3" vertical />
             <XAxis dataKey="date" {...axisProps} tickFormatter={(d) => fmtDate(d)} minTickGap={24} />
             <YAxis {...axisProps} tickFormatter={(v) => fmtNum(v, { compact: true })} width={48} />
             <Tooltip formatter={(v, n) => [fmtNum(Number(v)), PROVIDER_LABEL[n as ProviderKey]]} labelFormatter={(d) => fmtDate(String(d), { day: 'numeric', month: 'short', year: 'numeric' })} />
             <Legend formatter={(v) => legendText(PROVIDER_LABEL[v as ProviderKey])} wrapperStyle={{ fontSize: 12 }} />
-            {platforms.map((p) => <Line key={p} dataKey={p} stroke={PROVIDER_CHART[p]} strokeWidth={2} dot={false} />)}
-          </LineChart>
+            {platforms.map((p) => <Area key={p} type="monotone" dataKey={p} stroke={PROVIDER_CHART[p]} strokeWidth={1.5} fill={`url(#clicks-${p})`} dot={false} />)}
+          </AreaChart>
         </ResponsiveContainer>
       </ChartCard>
       <div className="grid gap-5 lg:grid-cols-2">
@@ -65,7 +73,7 @@ export function DigitalTab() {
               <CartesianGrid {...gridProps} />
               <XAxis dataKey="age" {...axisProps} />
               <YAxis {...axisProps} tickFormatter={(v) => fmtNum(v, { compact: true })} width={48} />
-              <Tooltip formatter={(v, n) => [fmtMetric(n as 'clicks', Number(v), 'KES', false), n === 'clicks' ? 'Clicks' : 'Conversions']} />
+              <Tooltip formatter={(v, n) => [fmtMetric(n as 'clicks', Number(v), 'USD', false), n === 'clicks' ? 'Clicks' : 'Conversions']} />
               <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => legendText(v === 'clicks' ? 'Clicks' : 'Conversions')} />
               <Bar dataKey="clicks" fill="#15965F" radius={[4, 4, 0, 0]} />
               <Bar dataKey="conversions" fill="#3CC879" radius={[4, 4, 0, 0]} />

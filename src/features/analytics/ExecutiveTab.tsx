@@ -46,8 +46,8 @@ export function ExecutiveTab() {
                 <CartesianGrid {...gridProps} />
                 <XAxis dataKey="date" {...axisProps} tickFormatter={(d) => fmtDate(d)} minTickGap={24} />
                 <YAxis yAxisId="l" {...axisProps} tickFormatter={(v) => fmtMetric(primary, v)} width={56} />
-                <YAxis yAxisId="r" orientation="right" {...axisProps} tickFormatter={(v) => fmtMetric('spend', v).replace('KES ', '')} width={48} />
-                <Tooltip formatter={(v, n) => [fmtMetric(n as MetricKey, Number(v), 'KES', false), METRIC_LABEL[n as MetricKey]]} labelFormatter={(d) => fmtDate(String(d), { day: 'numeric', month: 'short', year: 'numeric' })} />
+                <YAxis yAxisId="r" orientation="right" {...axisProps} tickFormatter={(v) => fmtMetric('spend', v).replace('$', '')} width={48} />
+                <Tooltip formatter={(v, n) => [fmtMetric(n as MetricKey, Number(v), 'USD', false), METRIC_LABEL[n as MetricKey]]} labelFormatter={(d) => fmtDate(String(d), { day: 'numeric', month: 'short', year: 'numeric' })} />
                 <Line yAxisId="l" dataKey={primary} stroke="#15965F" strokeWidth={2} dot={false} />
                 <Line yAxisId="r" dataKey="spend" stroke="#6B7186" strokeWidth={1.5} strokeDasharray="4 3" dot={false} />
               </LineChart>
@@ -63,7 +63,7 @@ export function ExecutiveTab() {
                 <div className="relative">
                   <ResponsiveContainer height={200}>
                     <PieChart>
-                      <Tooltip formatter={(v) => [`${fmtMetric('spend', Number(v), 'KES', false)} (${total ? ((Number(v) / total) * 100).toFixed(1) : 0}%)`, 'Spend']} labelFormatter={(p) => PROVIDER_LABEL[p as ProviderKey] ?? String(p)} />
+                      <Tooltip formatter={(v) => [`${fmtMetric('spend', Number(v), 'USD', false)} (${total ? ((Number(v) / total) * 100).toFixed(1) : 0}%)`, 'Spend']} labelFormatter={(p) => PROVIDER_LABEL[p as ProviderKey] ?? String(p)} />
                       <Pie data={rows} dataKey="spend" nameKey="platform" innerRadius="62%" outerRadius="92%" paddingAngle={2} stroke="none">
                         {rows.map((r) => <Cell key={String(r.platform)} fill={PROVIDER_CHART[r.platform as ProviderKey]} />)}
                       </Pie>

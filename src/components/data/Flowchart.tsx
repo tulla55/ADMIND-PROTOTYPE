@@ -6,9 +6,9 @@ import { DATA_TODAY } from '@/lib/filters'
 import { ProviderDot } from './index'
 
 /**
- * The media flowchart: the agency's planning grid, with what actually ran drawn on top.
- * One row per flight. The pale bar is the plan, the ink fill is delivery up to the last
- * complete day, hatching is time an account couldn't report, and the yellow rule is today.
+ * The media flowchart: the plan grid with what actually ran drawn on top.
+ * One row per flight. The pale bar is the plan, the dark fill is delivery up to the last full day,
+ * hatching is time an account couldn't report, and the yellow line is today.
  */
 const DAY = 86_400_000
 const toMs = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`)

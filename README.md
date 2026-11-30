@@ -1,6 +1,6 @@
-# Admind — web
+# AdMind — web
 
-This is the frontend for the Admind target design. It is a Vite, React 19 and TypeScript app.
+This is the frontend for the AdMind target design. It is a Vite, React 19 and TypeScript app.
 It ships with an in-browser mock API, so it runs fully on its own with no backend.
 
 ## Look and feel
@@ -65,7 +65,7 @@ Use the **persona switcher** at the top right to see the app as different roles.
 - **Grace — Client viewer (Naivas):** no billed cost, exports disabled by a client limit.
 - **Peter — Adops:** DataHub only, no analytics.
 
-Press **⌘K / Ctrl-K** to navigate or to use "Ask Admind". It answers from the last 30 days of metrics.
+Press **⌘K / Ctrl-K** to navigate or to use "Ask AdMind". It answers from the last 30 days of metrics.
 
 ## Pointing at the real API
 

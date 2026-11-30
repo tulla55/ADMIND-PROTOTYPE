@@ -32,7 +32,7 @@ export default function CampaignsPage() {
 
   const rows: Row[] = useMemo(() => (campaigns.data ?? []).map((c) => {
     const r = m.data?.rows.find((x) => x.campaign === c.id)
-    // Ratios with a zero base (no impressions, no conversions) become undefined so they render as —, not 0.00% / KES 0.
+    // Ratios with a zero base (no impressions, no conversions) show — instead of 0.00% or $0.
     return { ...c, ...(r ?? {}), ...(r ? { ctr: metricValue(r, 'ctr'), cpa: metricValue(r, 'cpa'), vtr: c.objective === 'video_views' ? metricValue(r, 'vtr') : undefined } : {}) }
   }), [campaigns.data, m.data])
   const platforms = [...new Set(campaigns.data?.map((c) => c.provider) ?? [])]
@@ -72,13 +72,13 @@ export default function CampaignsPage() {
       <CampaignStatus c={c} />
     ) },
     { id: 'dates', header: 'Dates', accessorFn: (c) => c.start, cell: ({ row: { original: c } }) => <span className="whitespace-nowrap text-ink-soft">{fmtDate(c.start)} – {c.end ? fmtDate(c.end) : 'ongoing'}</span> },
-    { accessorKey: 'spend', header: 'Spend', meta: { numeric: true }, cell: (i) => <span className={i.getValue() === undefined ? 'text-ink-faint' : 'whitespace-nowrap'}>{fmtMoney(i.getValue(), 'KES', { compact: true })}</span> },
+    { accessorKey: 'spend', header: 'Spend', meta: { numeric: true }, cell: (i) => <span className={i.getValue() === undefined ? 'text-ink-faint' : 'whitespace-nowrap'}>{fmtMoney(i.getValue(), 'USD', { compact: true })}</span> },
     { accessorKey: 'impressions', header: 'Impressions', meta: { numeric: true }, cell: (i) => fmtNum(i.getValue(), { compact: true }) },
     { accessorKey: 'clicks', header: 'Clicks', meta: { numeric: true }, cell: (i) => fmtNum(i.getValue()) },
     { accessorKey: 'ctr', header: 'CTR', meta: { numeric: true }, cell: (i) => fmtPct(i.getValue()) },
     { accessorKey: 'conversions', header: 'Conversions', meta: { numeric: true }, cell: (i) => fmtNum(i.getValue()) },
-    { accessorKey: 'cpa', header: 'CPA', meta: { numeric: true }, cell: (i) => (i.getValue() ? <span className="whitespace-nowrap">{fmtMoney(i.getValue(), 'KES')}</span> : <span className="text-ink-faint">{EMPTY}</span>) },
-    // View rate only means something for video campaigns; everything else shows —.
+    { accessorKey: 'cpa', header: 'CPA', meta: { numeric: true }, cell: (i) => (i.getValue() ? <span className="whitespace-nowrap">{fmtMoney(i.getValue(), 'USD')}</span> : <span className="text-ink-faint">{EMPTY}</span>) },
+    // View rate only applies to video campaigns. Everything else shows —.
     { accessorKey: 'vtr', header: 'View rate', meta: { numeric: true }, cell: (i) => fmtPct(i.getValue()) },
   ]
 
@@ -110,7 +110,7 @@ export default function CampaignsPage() {
                   <button onClick={() => openCampaign(r.id)} className="group grid w-full grid-cols-[minmax(0,14rem)_1fr_auto] items-center gap-4 text-left text-[0.8125rem]">
                     <span className="flex min-w-0 items-center gap-2"><ProviderDot provider={r.provider} /><span className="truncate font-medium text-ink group-hover:text-brand-600">{r.name}</span></span>
                     <span className="h-2.5 overflow-hidden rounded-full bg-surface-sunken"><span className="block h-full rounded-full bg-brand-500/80 transition-colors group-hover:bg-brand-500" style={{ width: `${Math.max(2, ((r.spend ?? 0) / maxSpend) * 100)}%` }} /></span>
-                    <span className="tabular w-36 text-right text-ink-soft"><span className="font-medium text-ink">{fmtMoney(r.spend, 'KES', { compact: true })}</span> · {totalSpend ? Math.round(((r.spend ?? 0) / totalSpend) * 100) : 0}%</span>
+                    <span className="tabular w-36 text-right text-ink-soft"><span className="font-medium text-ink">{fmtMoney(r.spend, 'USD', { compact: true })}</span> · {totalSpend ? Math.round(((r.spend ?? 0) / totalSpend) * 100) : 0}%</span>
                   </button>
                 </li>
               ))}

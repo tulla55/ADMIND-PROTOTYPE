@@ -93,8 +93,8 @@ function AssignAccount({ accountId }: { accountId: string }) {
 
 type Chip = { tone: 'good' | 'warn' | 'bad' | 'neutral' | 'brand' | 'nodata'; label: string }
 /**
- * One verdict per connector, derived from the accounts that feed *this* workspace, so the pill and the footer can't disagree.
- * "Syncing daily" is only claimed when the connector is connected, maps to this workspace and every mapped account is delivering rows.
+ * One verdict per connector, based on the accounts feeding this workspace, so the pill and the footer always agree.
+ * "Syncing daily" only shows when the connector is connected, mapped to this workspace, and every mapped account is delivering rows.
  */
 function connectorState(c: Connection, slug: string): { chip: Chip; syncing: boolean; note?: string } {
   if (c.status === 'coming_soon') return { chip: statusChip.coming_soon, syncing: false, note: 'Not available yet. It will appear here when it ships.' }

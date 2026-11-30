@@ -32,7 +32,7 @@ export function PacingList({ items, slug, compact }: { items: Pacing[]; slug: st
               {showMarker && <div className="absolute -top-1 h-4 w-0.5 bg-ink" style={{ left: `${expectedPct}%` }} title="Expected by today" />}
             </div>
             <p className="tabular mt-1.5 text-xs text-ink-soft">
-              {t === 'none' ? `No usable target for ${METRIC_LABEL[p.metric]?.toLowerCase() ?? 'this metric'} yet · ${p.periodLabel}` : <>{fmtMetric(p.metric, p.actualToDate, 'KES', false)} of {fmtMetric(p.metric, p.target, 'KES', false)} {METRIC_LABEL[p.metric].toLowerCase()} · expected {fmtMetric(p.metric, p.expectedToDate, 'KES', false)} by now · {p.periodLabel}</>}
+              {t === 'none' ? `No usable target for ${METRIC_LABEL[p.metric]?.toLowerCase() ?? 'this metric'} yet · ${p.periodLabel}` : <>{fmtMetric(p.metric, p.actualToDate, 'USD', false)} of {fmtMetric(p.metric, p.target, 'USD', false)} {METRIC_LABEL[p.metric].toLowerCase()} · expected {fmtMetric(p.metric, p.expectedToDate, 'USD', false)} by now · {p.periodLabel}</>}
             </p>
           </li>
         )

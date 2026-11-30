@@ -26,7 +26,7 @@ const BM_KEY = (slug: string) => `admind.bookmarks.${slug}`
 const B = ({ children }: { children: ReactNode }) => <span className="font-medium text-brand-600">{children}</span>
 
 function Spark({ data, keys, colors = ['#15965F', '#8E95B8'] }: { data: Record<string, number | string>[]; keys: string[]; colors?: string[] }) {
-  // An all-zero series is not a trend. Draw a neutral dashed track with a label instead of a green line on the floor.
+  // A series of all zeros isn't a trend. Show a dashed placeholder with a label instead of a flat green line.
   const empty = !data.length || data.every((d) => keys.every((k) => !Number(d[k])))
   if (empty) {
     return (
@@ -90,7 +90,7 @@ function buildInsights(ctx: {
     const bestCpa = best.spend / best.res
     out.push({
       id: `eff-${best.id}`, tag: 'Efficiency', icon: TAG_ICON.Efficiency, severity: 'good', title: <>Your cheapest results come from <B>{name(best.id)}</B></>,
-      body: <>It delivered {fmtNum(best.res)} results at <b>{fmtMoney(bestCpa, 'KES')}</b> each, {Math.round((1 - bestCpa / avg) * 100)}% below the workspace average of {fmtMoney(avg, 'KES')}. Consider moving budget here from the most expensive campaign.</>,
+      body: <>It delivered {fmtNum(best.res)} results at <b>{fmtMoney(bestCpa, 'USD')}</b> each, {Math.round((1 - bestCpa / avg) * 100)}% below the workspace average of {fmtMoney(avg, 'USD')}. Consider moving budget here from the most expensive campaign.</>,
       link: campLink(best.id), chartLabel: 'Cost per result · average vs best',
       chart: <Bars data={[{ label: 'Average', value: Math.round(avg) }, { label: 'This campaign', value: Math.round(bestCpa) }]} />,
     })
@@ -101,13 +101,13 @@ function buildInsights(ctx: {
     out.push({
       id: `spend-${top[0].id}`, tag: 'Spend', icon: TAG_ICON.Spend, severity: share > 0.5 ? 'warn' : 'info',
       title: <><B>{Math.round(share * 100)}%</B> of spend went to one campaign</>,
-      body: <>{name(top[0].id)} took {fmtMoney(top[0].spend, 'KES')} of {fmtMoney(totalSpend, 'KES')} this period. {share > 0.5 ? 'Check it is earning that share.' : 'Spend is reasonably spread.'}</>,
+      body: <>{name(top[0].id)} took {fmtMoney(top[0].spend, 'USD')} of {fmtMoney(totalSpend, 'USD')} this period. {share > 0.5 ? 'Check it is earning that share.' : 'Spend is reasonably spread.'}</>,
       link: { label: 'Open in report builder', to: `/w/${slug}/reports/builder?type=paid_media` },
       chartLabel: 'Top campaigns by spend',
       chart: (
         <table className="w-full overflow-hidden rounded-xl text-[0.75rem] ring-1 ring-line">
           <thead><tr className="bg-surface-muted text-ink-faint"><th className="px-3 py-2 text-left font-medium">Campaign</th><th className="px-3 py-2 text-right font-medium">Spend</th><th className="px-3 py-2 text-right font-medium">Share</th></tr></thead>
-          <tbody>{top.map((t) => <tr key={t.id} className="border-t border-line"><td className="max-w-[10rem] truncate px-3 py-2">{name(t.id)}</td><td className="tabular px-3 py-2 text-right font-medium">{fmtMoney(t.spend, 'KES', { compact: true })}</td><td className="tabular px-3 py-2 text-right">{Math.round((t.spend / totalSpend) * 100)}%</td></tr>)}</tbody>
+          <tbody>{top.map((t) => <tr key={t.id} className="border-t border-line"><td className="max-w-[10rem] truncate px-3 py-2">{name(t.id)}</td><td className="tabular px-3 py-2 text-right font-medium">{fmtMoney(t.spend, 'USD', { compact: true })}</td><td className="tabular px-3 py-2 text-right">{Math.round((t.spend / totalSpend) * 100)}%</td></tr>)}</tbody>
         </table>
       ),
     })
@@ -135,7 +135,7 @@ function buildInsights(ctx: {
     out.push({
       id: 'platforms', tag: 'Platforms', icon: TAG_ICON.Platforms, severity: 'info',
       title: <><B>{PROVIDER_LABEL[lead.platform as keyof typeof PROVIDER_LABEL]}</B> drove {Math.round(((lead.clicks ?? 0) / tot) * 100)}% of clicks</>,
-      body: <>Cost per click: {plat.map((p) => `${PROVIDER_LABEL[p.platform as keyof typeof PROVIDER_LABEL]} ${fmtMoney(cpc(p), 'KES')}`).join(' · ')}.</>,
+      body: <>Cost per click: {plat.map((p) => `${PROVIDER_LABEL[p.platform as keyof typeof PROVIDER_LABEL]} ${fmtMoney(cpc(p), 'USD')}`).join(' · ')}.</>,
       link: { label: 'Cross channel report', to: `/w/${slug}/reports/builder?type=cross_channel` }, chartLabel: 'Clicks by platform',
       chart: <Bars data={plat.map((p) => ({ label: PROVIDER_LABEL[p.platform as keyof typeof PROVIDER_LABEL], value: p.clicks ?? 0, color: PROVIDER_CHART[p.platform as keyof typeof PROVIDER_CHART] }))} />,
     })
@@ -254,7 +254,7 @@ export default function InsightsPage() {
       )}
       </div>
 
-      {/* Summary rail: gives the feed context on wide screens instead of leaving the right half empty. */}
+      {/* Summary column, so wide screens don't leave the right half empty. */}
       <aside className="space-y-4 xl:sticky xl:top-4" aria-label="Insights summary">
         <Card className="p-5">
           <p className="text-[0.75rem] font-semibold uppercase tracking-[0.06em] text-ink-mid">This period</p>

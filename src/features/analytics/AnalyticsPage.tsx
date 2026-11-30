@@ -32,11 +32,11 @@ export default function AnalyticsPage() {
   const platforms = [...new Set(campaigns.data?.map((c) => c.provider) ?? [])]
   return (
     <div className="space-y-5">
-      <PageHeader title="Analytics" subtitle="Every number reads the reconciled ledger and is compared with its target" actions={<FilterBar platforms={platforms} />}
+      <PageHeader title="Analytics" subtitle="How your campaigns are doing against their targets" actions={<FilterBar platforms={platforms} />}
         tabs={<TabNav tabs={visible.map((t) => ({ to: `/w/${slug}/analytics/${t.path}${carry}`, label: t.label }))} />} />
       <Routes>
         <Route index element={<Navigate to={`${visible[0].path}${carry}`} replace />} />
-        {/* Per-campaign data moved to the Campaigns page; keep old links and bookmarks working. */}
+        {/* Campaign data moved to the Campaigns page. Redirect so old links still work. */}
         <Route path="campaigns" element={<Navigate to={`/w/${slug}/campaigns${carry}`} replace />} />
         {visible.map((t) => <Route key={t.path} path={t.path} element={t.el} />)}
         <Route path="*" element={<NoAccess />} />

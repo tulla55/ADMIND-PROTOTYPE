@@ -1,7 +1,7 @@
 import type { MetricKey, ProviderKey, HealthState } from '@/api/types'
 
-const compact = new Intl.NumberFormat('en-KE', { notation: 'compact', maximumFractionDigits: 1 })
-const whole = new Intl.NumberFormat('en-KE', { maximumFractionDigits: 0 })
+const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
+const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
 export const MONEY_METRICS: MetricKey[] = ['spend', 'spend_media', 'spend_billed', 'cpc', 'cpm', 'cpa']
 export const PCT_METRICS: MetricKey[] = ['ctr', 'vtr']
@@ -12,10 +12,11 @@ export const EMPTY = '—'
 export type MaybeNum = number | null | undefined
 export const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
-export function fmtMoney(v: MaybeNum, currency = 'KES', opts: { compact?: boolean } = {}) {
+export function fmtMoney(v: MaybeNum, currency = 'USD', opts: { compact?: boolean } = {}) {
   if (!isNum(v)) return EMPTY
-  if (opts.compact && Math.abs(v) >= 10000) return `${currency} ${compact.format(v)}`
-  return `${currency} ${new Intl.NumberFormat('en-KE', { maximumFractionDigits: Math.abs(v) < 100 ? 2 : 0 }).format(v)}`
+  const sign = currency === 'USD' ? '$' : `${currency} `
+  if (opts.compact && Math.abs(v) >= 10000) return `${sign}${compact.format(v)}`
+  return `${sign}${new Intl.NumberFormat('en-US', { maximumFractionDigits: Math.abs(v) < 100 ? 2 : 0 }).format(v)}`
 }
 export function fmtNum(v: MaybeNum, opts: { compact?: boolean } = {}) {
   if (!isNum(v)) return EMPTY
@@ -27,7 +28,7 @@ export const fmtPct = (v: MaybeNum, d = 2) => (isNum(v) ? `${v.toFixed(d)}%` : E
 export const RATIO_BASE: Partial<Record<MetricKey, MetricKey>> = { ctr: 'impressions', vtr: 'impressions', cpm: 'impressions', cpc: 'clicks', cpa: 'conversions' }
 /** Safe division: undefined (rendered as —) when either side is missing or the base is 0. */
 export const ratio = (num: MaybeNum, den: MaybeNum, scale = 1) => (isNum(num) && isNum(den) && den !== 0 ? (num / den) * scale : undefined)
-/** Read a metric off a row, dropping ratios whose base is zero or missing so they show — instead of 0.00% / KES 0. */
+/** Read a metric off a row, dropping ratios whose base is zero or missing so they show — instead of 0.00% / $0. */
 export function metricValue(row: Partial<Record<MetricKey, MaybeNum>> | undefined, m: MetricKey): number | undefined {
   const v = row?.[m]
   if (!isNum(v)) return undefined
@@ -43,7 +44,7 @@ export const barPct = (value: MaybeNum, target: MaybeNum) => {
   return r === undefined || r <= 0 ? 0 : Math.min(100, r)
 }
 
-export function fmtMetric(m: MetricKey, v: MaybeNum, currency = 'KES', compactNums = true) {
+export function fmtMetric(m: MetricKey, v: MaybeNum, currency = 'USD', compactNums = true) {
   if (MONEY_METRICS.includes(m)) return fmtMoney(v, currency, { compact: compactNums })
   if (PCT_METRICS.includes(m)) return fmtPct(v)
   return fmtNum(v, { compact: compactNums })

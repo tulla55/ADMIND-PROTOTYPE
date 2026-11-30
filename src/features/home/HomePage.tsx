@@ -7,6 +7,8 @@ import { Badge, Button, Card, Skeleton } from '@/components/ui'
 import { HealthBadge, PageHeader, ProviderDot } from '@/components/data'
 import { ErrorPanel } from '@/components/states'
 
+const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening' }
+
 export default function HomePage() {
   const { data: me } = useMe()
   const q = useWorkspaces()
@@ -15,7 +17,7 @@ export default function HomePage() {
   const drafts = q.data?.filter((w) => w.status === 'draft') ?? []
   return (
     <div className="space-y-4">
-      <PageHeader title={`Good morning${me ? `, ${me.user.name.split(' ')[0]}` : ''}`} subtitle="Pick a workspace to continue. Health shows whether each client's data is complete enough to report on."
+      <PageHeader title={`${greeting()}${me ? `, ${me.user.name.split(' ')[0]}` : ''}`} subtitle="Pick a client to get started. The badge tells you if their data is ready to report on."
         actions={can('workspaces.create') && <Link to="/workspaces/new"><Button variant="primary"><Plus size={15} /> New workspace</Button></Link>} />
       {q.isError && <ErrorPanel error={q.error} onRetry={() => q.refetch()} />}
       <section>

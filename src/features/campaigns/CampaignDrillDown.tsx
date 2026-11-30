@@ -109,7 +109,7 @@ export function CampaignDrillDown({ slug, id, onClose }: { slug: string; id: str
                     <tr key={g.id} className="border-b border-line last:border-0">
                       <td className="px-4 py-2.5 pl-5 font-medium">{g.name}</td>
                       <td className="px-4 py-2.5 text-ink-soft">{g.audience}</td>
-                      <td className="tabular px-4 py-2.5 text-right">{fmtMoney(g.spend, 'KES', { compact: true })}</td>
+                      <td className="tabular px-4 py-2.5 text-right">{fmtMoney(g.spend, 'USD', { compact: true })}</td>
                       <td className="tabular px-4 py-2.5 text-right">{fmtNum(g.impressions, { compact: true })}</td>
                       <td className="tabular px-4 py-2.5 text-right">{fmtNum(g.clicks)}</td>
                       <td className="tabular px-4 py-2.5 pr-5 text-right">{fmtNum(g.conversions)}</td>
@@ -129,7 +129,7 @@ export function CampaignDrillDown({ slug, id, onClose }: { slug: string; id: str
                   </div>
                   <div className="space-y-0.5 p-2.5">
                     <p className="truncate text-xs font-medium">{a.name}</p>
-                    <p className="tabular text-[0.6875rem] text-ink-soft">{fmtMoney(a.spend, 'KES', { compact: true })} · CTR {fmtPct(ratio(a.clicks, a.impressions, 100))}</p>
+                    <p className="tabular text-[0.6875rem] text-ink-soft">{fmtMoney(a.spend, 'USD', { compact: true })} · CTR {fmtPct(ratio(a.clicks, a.impressions, 100))}</p>
                   </div>
                 </div>
               ))}

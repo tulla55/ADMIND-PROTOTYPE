@@ -4,7 +4,7 @@ import {
   flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, useReactTable,
   type ColumnDef, type SortingState, type VisibilityState,
 } from '@tanstack/react-table'
-import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, Columns3, Download, Maximize2, Minimize2, Rows2, Rows3, Rows4, Search, Sparkles } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, Columns3, Download, Maximize2, Minimize2, Rows2, Rows3, Rows4, Search } from 'lucide-react'
 import { FilterChips, applyChips, type FilterChip, type FilterField } from './FilterChips'
 import type { HealthState, MetricKey, ProviderKey } from '@/api/types'
 import { useInsight } from '@/api/hooks'
@@ -22,7 +22,7 @@ export const ProviderDot = ({ provider, className }: { provider: ProviderKey; cl
   <span className={cn('inline-block h-2 w-2 shrink-0 rounded-full', className)} style={{ background: PROVIDER_COLOR[provider] }} />
 
 // ---------- KPI ----------
-export function KpiCard({ metric, value, previous, currency = 'KES', target, loading, noData, label, dark, flat, size = 'md' }: {
+export function KpiCard({ metric, value, previous, currency = 'USD', target, loading, noData, label, dark, flat, size = 'md' }: {
   /** 'sm' for narrow containers such as the campaign drawer. */
   size?: 'md' | 'sm'
   dark?: boolean; flat?: boolean; metric: MetricKey; value?: number; previous?: number; currency?: string; target?: { pace: number; label: string }; loading?: boolean; noData?: boolean; label?: string
@@ -75,8 +75,8 @@ export function ChartCard({ title, subtitle, actions, children, data, height = 2
 }
 
 /**
- * HTML legend for chart headers. Text is always ink-mid, so a light series colour (e.g. "Expected") stays readable;
- * the colour lives only in the swatch. Line series get a line swatch, dashed when the series is dashed.
+ * HTML legend for chart headers. Text is always dark, so a light series colour (like "Expected") stays readable;
+ * the colour only appears in the swatch. Line series get a line swatch, dashed if the series is dashed.
  */
 export function ChartLegend({ items }: { items: { label: string; color: string; kind?: 'line' | 'dashed' | 'box' }[] }) {
   return (
@@ -236,20 +236,19 @@ export function DataTable<T>({ data, columns, onRowClick, searchable = true, pag
   )
 }
 
-// ---------- AI insight ----------
-/** Recommendation first: the next action is the headline, with the evidence underneath and a way to act on it. */
+// ---------- Insight ----------
+/** Next step first, with the reasoning underneath and a button to act on it. */
 export function InsightPanel({ slug, panel, query, className }: { slug: string; panel: string; query: object; className?: string }) {
   const can = useCan()
   const allowed = can('analytics.insights.view')
   const q = useInsight(slug, panel, query, allowed)
   if (!allowed) return null
   return (
-    <div className={cn('relative overflow-hidden rounded-panel bg-gradient-to-r from-brand-50 via-brand-50/40 to-white shadow-[0_0_0_1px_theme(colors.brand.100)]', className)}>
+    <div className={cn('relative overflow-hidden rounded-panel bg-brand-50/60 shadow-[0_0_0_1px_theme(colors.brand.100)]', className)}>
       <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-brand-500" />
-      <div className="flex flex-col gap-4 py-5 pl-6 pr-5 lg:flex-row lg:items-start">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white shadow-[0_4px_12px_-4px_rgba(21,150,95,0.6)]"><Sparkles size={18} /></span>
+      <div className="flex flex-col gap-4 py-5 pl-6 pr-5 lg:flex-row lg:items-center">
         <div className="min-w-0 flex-1">
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-brand-700">AI insight · Recommended action</p>
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-brand-700">Suggested next step</p>
           {q.isPending ? (
             <div className="mt-2 space-y-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-4/5" /></div>
           ) : q.isError ? <ErrorPanel error={q.error} onRetry={() => q.refetch()} compact /> : (
@@ -263,7 +262,7 @@ export function InsightPanel({ slug, panel, query, className }: { slug: string; 
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-[0.6875rem] text-ink-faint">Generated from the reconciled ledger · numbers checked before showing</p>
+              <p className="mt-3 text-[0.6875rem] text-ink-faint">Based on your synced data</p>
             </>
           )}
         </div>
@@ -279,11 +278,11 @@ export function InsightPanel({ slug, panel, query, className }: { slug: string; 
 
 // ---------- Page header ----------
 /**
- * One locked header block for every page, so the canvas starts at the same y on every route:
- *  - title row, fixed 72px: title + one-line context on the left, page controls on the right
- *  - sub-bar, fixed 44px with a hairline: tabs on the left, an optional toolbar on the right.
- *    Pages with neither still render the empty bar, which keeps the content from jumping when you switch routes.
- * Heights are in px on purpose: the app's rem is scaled to 80%.
+ * One fixed header block for every page, so content starts at the same height on every route:
+ *  - title row, 72px: title and a one-line description on the left, page controls on the right
+ *  - sub-bar, 44px with a thin line: tabs on the left, an optional toolbar on the right.
+ *    Pages with neither still render the empty bar so content doesn't jump when you switch pages.
+ * Heights are in px on purpose, because the app's rem is scaled down.
  */
 export const PAGE_HEADER_TITLE_H = 72
 export const PAGE_HEADER_BAR_H = 44
@@ -308,10 +307,10 @@ export function PageHeader({ title, subtitle, actions, tabs, toolbar }: { title:
   )
 }
 
-export function useCurrency() { return 'KES' }
+export function useCurrency() { return 'USD' }
 
 export const chartColors = ['#15965F', '#F0A23A', '#D9734E', '#8E7CC3', '#4A9BA8', '#B7C26A', '#9A9DB2']
-/** Axis ticks use ink-faint (≈6:1) instead of the old #A4A8BF (≈2.4:1), which washed out on office monitors. */
+/** Axis ticks use a darker grey than before, which was too faint on dim screens. */
 export const AXIS_TICK = '#5E6278'
 export const axisProps = { tick: { fontSize: 11, fill: AXIS_TICK }, tickLine: false, axisLine: false } as const
 export const gridProps = { stroke: '#ECECF4', strokeDasharray: '0', vertical: false } as const

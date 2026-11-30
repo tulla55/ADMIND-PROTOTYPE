@@ -32,7 +32,7 @@ export function TargetForm({ slug, campaignId, existing, defaultMetric, onDone }
   const submit = () => {
     if (!validate()) return
     save.mutate(rows.map((r) => ({ metric: r.metric, value: Number(r.value), period: r.period, start: r.start, end: r.end || null })), {
-      onSuccess: () => { toast({ title: 'Targets saved', body: 'Pacing and alerts update on the next ledger refresh.', tone: 'good' }); onDone() },
+      onSuccess: () => { toast({ title: 'Targets saved', body: 'Pacing and alerts will catch up after the next data refresh.', tone: 'good' }); onDone() },
       onError: (err) => toast({ title: 'Could not save targets', body: err instanceof ApiError ? `Check ${String(err.details?.field ?? 'the form')}.` : undefined, tone: 'bad' }),
     })
   }

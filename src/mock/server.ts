@@ -1,5 +1,5 @@
-// In-browser mock of the Admind API (/api/v1). Mirrors the contracts in the system design:
-// one metrics query endpoint that always returns coverage, one error envelope, server-resolved permissions.
+// In-browser mock of the AdMind API (/api/v1).
+// One metrics endpoint that always returns coverage, one error format, and permissions worked out on the server side.
 import type { Transport } from '@/api/client'
 import type {
   Alert, Campaign, CampaignDetail, Connection, Coverage, CostMode, Dimension, ErrorCode, ExportJob, HealthState,
@@ -7,7 +7,7 @@ import type {
   AlertRule, AlertRuleInput, RuleCondition, SavedReport, SavedReportInput,
 } from '@/api/types'
 import {
-  ALL_PERMISSIONS, DATA_THROUGH, FX_USD_KES, ORG_MARKUP_PCT, TODAY, accounts, addDays, campaigns, daysBetween, facts, hash,
+  ALL_PERMISSIONS, DATA_THROUGH, FX_TO_DISPLAY, ORG_MARKUP_PCT, TODAY, accounts, addDays, campaigns, daysBetween, facts, hash,
   invitations, notificationSettings, reportPacks, roles, targets, uploads, users, workspaces,
 } from './seed'
 
@@ -154,7 +154,7 @@ function metricsQuery(slug: string, qs: Record<string, string>): MetricsResponse
   const campaign = qs.campaign || undefined
   const perms = resolvePermissions(getMockUserId())[slug] ?? []
   const effectiveCost: CostMode = perms.includes('cost.billed.view') ? cost : 'billed'
-  const fx = FX_USD_KES
+  const fx = FX_TO_DISPLAY
 
   const rowsIn = aggregate(slug, { from, to, platform, campaign })
   const groups = new Map<string, { dims: Partial<Record<Dimension, string>>; acc: Acc }>()
@@ -191,7 +191,7 @@ function metricsQuery(slug: string, qs: Record<string, string>): MetricsResponse
     totals: finalize(tot, metrics, effectiveCost, fx),
     previousTotals: finalize(ptot, metrics, effectiveCost, fx),
     coverage: coverageFor(slug, platform),
-    meta: { currency: 'KES', cost: effectiveCost, fxRate: fx },
+    meta: { currency: 'USD', cost: effectiveCost, fxRate: fx },
   }
 }
 
@@ -224,7 +224,7 @@ function pacingFor(t: Target, slug: string): Pacing | null {
   const acc = zero()
   aggregate(slug, { from: pStart, to: through, campaign: t.campaignId }).forEach((f) => addFact(acc, f))
   const key = metricToFactKey(t.metric)
-  const actual = key.startsWith('spend') ? acc[key] * FX_USD_KES : acc[key]
+  const actual = key.startsWith('spend') ? acc[key] * FX_TO_DISPLAY : acc[key]
   const expected = (t.value * elapsed) / total
   const cp = t.campaignId ? campaignById.get(t.campaignId) : undefined
   return { targetId: t.id, campaignId: t.campaignId, campaignName: cp?.name, metric: t.metric, target: t.value, expectedToDate: Math.round(expected), actualToDate: Math.round(actual), pace: expected ? +(actual / expected).toFixed(2) : 0, periodLabel: label }
@@ -242,7 +242,7 @@ function alertsFor(slug: string): Alert[] {
     out.push({
       id: `al_pace_${t.id}`, kind: 'pacing', severity: p.pace < 0.5 ? 'critical' : 'warning',
       title: `${p.campaignName} is ${under ? 'under' : 'over'}-pacing on ${p.metric.replace('_', ' ')}`,
-      detail: `${Math.round(p.pace * 100)}% of expected to date (${p.actualToDate.toLocaleString()} vs ${p.expectedToDate.toLocaleString()}) · ${p.periodLabel}`,
+      detail: `At ${Math.round(p.pace * 100)}% of where it should be by now (${p.actualToDate.toLocaleString()} against ${p.expectedToDate.toLocaleString()}) · ${p.periodLabel}`,
       campaignId: t.campaignId, raisedAt: `${DATA_THROUGH}T06:00:00Z`, state: 'raised',
     })
   }
@@ -257,6 +257,8 @@ function alertsFor(slug: string): Alert[] {
 
 // ---------- insights ----------
 const pct = (a: number, b: number) => (b ? ((a - b) / b) * 100 : 0)
+// "flat" when it barely moved, otherwise "up 6%" / "down 6%".
+const move = (d: number) => (Math.abs(d) < 0.5 ? 'flat' : `${d > 0 ? 'up' : 'down'} ${Math.abs(d).toFixed(0)}%`)
 function insightFor(slug: string, panel: string, qs: Record<string, string>): Insight {
   if (panel === 'atl') fail(424, 'PROVIDER_NOT_CONNECTED', 'ipsos not connected', { provider: 'ipsos' })
   const ws = getWs(slug)
@@ -272,9 +274,9 @@ function insightFor(slug: string, panel: string, qs: Record<string, string>): In
   const kpi = ws.primaryKpis[0]
   return {
     panel,
-    whatChanged: `Clicks ${dClicks >= 0 ? 'rose' : 'fell'} ${Math.abs(dClicks).toFixed(0)}% versus the previous period while spend ${dSpend >= 0 ? 'rose' : 'fell'} ${Math.abs(dSpend).toFixed(0)}%. ${topName} carried the largest share of spend.`,
-    why: worstAlert ? `${worstAlert.title}. ${worstAlert.detail}` : `Delivery was steady across accounts; CTR held at ${(t.ctr ?? 0).toFixed(2)}%.`,
-    nextAction: worstAlert?.kind === 'anomaly' ? `Fix delivery on the stalled campaign before shifting budget; it still counts toward the ${kpi.replace('_', ' ')} target.`
+    whatChanged: `Clicks were ${move(dClicks)} and spend was ${move(dSpend)} compared with the last period. ${topName} took the biggest share of spend.`,
+    why: worstAlert ? `${worstAlert.title}. ${worstAlert.detail}` : `Delivery was steady across accounts and CTR held at ${(t.ctr ?? 0).toFixed(2)}%.`,
+    nextAction: worstAlert?.kind === 'anomaly' ? `Get the stalled campaign delivering again before you move any budget. It still counts toward the ${kpi.replace('_', ' ')} target.`
       : worstAlert?.kind === 'data' ? 'Re-run the failed sync in DataHub so this period is complete before the weekly report goes out.'
         : `Move budget toward ${topName} if its CPA stays below the workspace average.`,
     citedMetrics: ['clicks', 'spend', 'ctr'],
@@ -360,7 +362,7 @@ route('POST', '/workspaces', ({ body }) => {
   if (!name) fail(422, 'VALIDATION_FAILED', 'name required', { field: 'name' })
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
   if (workspaces.some((w) => w.slug === slug)) fail(409, 'CONFLICT', 'slug exists', { field: 'name' })
-  const w = { id: `ws_${slug}`, slug, name, legalClient: body.legalClient || name, currency: body.currency || 'KES', language: body.language || 'English', status: 'draft' as const, category: body.category || '—', primaryKpis: body.primaryKpis?.length ? body.primaryKpis : ['impressions'], counts: { briefs: 0, plans: 0, blueprints: 0, tasks: 0 } }
+  const w = { id: `ws_${slug}`, slug, name, legalClient: body.legalClient || name, currency: body.currency || 'USD', language: body.language || 'English', status: 'draft' as const, category: body.category || '—', primaryKpis: body.primaryKpis?.length ? body.primaryKpis : ['impressions'], counts: { briefs: 0, plans: 0, blueprints: 0, tasks: 0 } }
   workspaces.push(w)
   users.forEach((u) => { if (u.roleIds.includes('r_admin')) u.workspaces.push(slug) })
   notificationSettings[slug] = { riskAlerts: false, showAlertsToClients: false, weeklyDigest: false, digestRecipients: [], segments: [] }
@@ -380,7 +382,7 @@ route('GET', '/workspaces/:slug/campaigns/:id', ({ params }) => {
   const cp = campaigns.find((c) => c.id === params.id && c.workspace === params.slug) ?? fail(404, 'NOT_FOUND', 'campaign')
   const tot = zero()
   aggregate(params.slug, { from: '2000-01-01', to: '2100-01-01', campaign: cp.id }).forEach((f) => addFact(tot, f))
-  const fx = FX_USD_KES
+  const fx = FX_TO_DISPLAY
   const groups = cp.objective === 'traffic'
     ? [['Brand · exact', 'Keywords: 24 · Kenya'], ['Brand · phrase', 'Keywords: 41 · Kenya'], ['Competitor', 'Keywords: 18 · Nairobi']]
     : [['Broad 25–50', '25–50 · Kenya · 11 targeting items'], ['Lookalike 1%', '18–44 · Kenya · lookalike'], ['Retargeting 30d', 'Site visitors · 30 days']]
@@ -557,8 +559,8 @@ route('POST', '/invitations/:id/:action', ({ params }) => {
 route('GET', '/workspaces/:slug/notification-settings', ({ params }) => { requirePerm('*', 'admin.notifications'); return notificationSettings[params.slug] })
 route('PUT', '/workspaces/:slug/notification-settings', ({ params, body }) => {
   requirePerm('*', 'admin.notifications')
-  const bad = (body.digestRecipients ?? []).find((e: string) => !e.endsWith('@belvadigital.com'))
-  if (bad) fail(422, 'VALIDATION_FAILED', 'digest recipients must be @belvadigital.com', { field: 'digestRecipients', value: bad })
+  const bad = (body.digestRecipients ?? []).find((e: string) => !e.endsWith('@admind.com'))
+  if (bad) fail(422, 'VALIDATION_FAILED', 'digest recipients must be @admind.com', { field: 'digestRecipients', value: bad })
   notificationSettings[params.slug] = body
   return body
 })
@@ -570,9 +572,9 @@ const load = <T,>(k: string, fallback: T): T => { try { const v = localStorage.g
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* ignore */ } }
 type StoredRule = AlertRuleInput & { id: string; workspace: string; createdAt: string }
 const seedRules: StoredRule[] = [
-  { id: 'rule_seed_1', workspace: 'blueband', name: 'Weekly spend guardrail', entity: 'workspace', conditions: [{ metric: 'spend', op: 'above', value: 400000, count: 'absolute' }], schedule: 'daily', notify: 'once_per_day', recipients: ['antony@belvadigital.com'], createdAt: '2026-11-02T08:00:00Z' },
-  { id: 'rule_seed_2', workspace: 'blueband', name: 'CTR drop on Meta', entity: 'platform', entityId: 'meta', conditions: [{ metric: 'ctr', op: 'below', value: -10, count: 'pct_change' }], schedule: 'continuously', notify: 'instantly', recipients: ['lavine@belvadigital.com'], createdAt: '2026-11-10T08:00:00Z' },
-  { id: 'rule_seed_3', workspace: 'co-op-bank', name: 'Leads below plan', entity: 'workspace', conditions: [{ metric: 'leads', op: 'below', value: 1500, count: 'absolute' }], schedule: 'daily', notify: 'once_per_day', recipients: ['antony@belvadigital.com'], createdAt: '2026-11-12T08:00:00Z' },
+  { id: 'rule_seed_1', workspace: 'blueband', name: 'Weekly spend guardrail', entity: 'workspace', conditions: [{ metric: 'spend', op: 'above', value: 3000, count: 'absolute' }], schedule: 'daily', notify: 'once_per_day', recipients: ['antony@admind.com'], createdAt: '2026-11-02T08:00:00Z' },
+  { id: 'rule_seed_2', workspace: 'blueband', name: 'CTR drop on Meta', entity: 'platform', entityId: 'meta', conditions: [{ metric: 'ctr', op: 'below', value: -10, count: 'pct_change' }], schedule: 'continuously', notify: 'instantly', recipients: ['lavine@admind.com'], createdAt: '2026-11-10T08:00:00Z' },
+  { id: 'rule_seed_3', workspace: 'co-op-bank', name: 'Leads below plan', entity: 'workspace', conditions: [{ metric: 'leads', op: 'below', value: 1500, count: 'absolute' }], schedule: 'daily', notify: 'once_per_day', recipients: ['antony@admind.com'], createdAt: '2026-11-12T08:00:00Z' },
 ]
 let rules: StoredRule[] = load(LS.rules, seedRules)
 let savedReports: (SavedReport & { workspace: string })[] = load(LS.reports, [])

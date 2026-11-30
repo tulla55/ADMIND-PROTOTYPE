@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { Check, Copy, Lock, Plus } from 'lucide-react'
 import { ApiError } from '@/api/client'
 import {
-  useCreateRole, useInvitationAction, useInvitations, useInvite, useNotificationSettings, usePermissionList, useRoles,
+  useCreateRole, useInvitationAction, useInvitations, useInvite, useMe, useNotificationSettings, usePermissionList, useRoles,
   useSaveNotificationSettings, useUpdateRole, useUpdateUser, useUsers, useWorkspaces,
 } from '@/api/hooks'
 import type { NotificationSettings, PermissionKey, User } from '@/api/types'
@@ -81,7 +81,7 @@ function Roles() {
                       <ul className="space-y-1">
                         {perms.map((p) => (
                           <li key={p}>
-                            {/* Read-only roles keep full contrast: a solid ink check on a tinted box reads as "granted, locked" instead of a washed-out disabled control. */}
+                            {/* Read-only roles stay high contrast, so it reads as "granted, locked" and not a greyed-out control. */}
                             <label className={cn('group flex items-center gap-2.5 rounded-md py-0.5 text-[0.8125rem]', role.protected ? 'cursor-default text-ink-mid' : 'cursor-pointer text-ink')}>
                               <input type="checkbox" className="peer sr-only" disabled={role.protected} checked={draft.includes(p)} onChange={(e) => setDraft(e.target.checked ? [...draft, p] : draft.filter((x) => x !== p))} />
                               <span aria-hidden className={cn('flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500/40',
@@ -226,7 +226,7 @@ function Invitations() {
                 <li key={i.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
                   <div className="min-w-0 flex-1"><p className="text-[0.8125rem] font-medium">{i.email}</p><p className="text-xs text-ink-soft">{roleName(i.roleId)} · {i.workspaces.join(', ')} · sent {fmtDateTime(i.sentAt)}{i.status === 'pending' && ` · expires ${fmtDateTime(i.expiresAt)}`}</p></div>
                   <Badge tone={tone[i.status]}>{i.status}</Badge>
-                  {i.status === 'pending' && <Button size="sm" variant="ghost" onClick={() => { void navigator.clipboard?.writeText(`https://os.belvadigital.com/invite/${i.id}`); toast({ title: 'Invite link copied' }) }}><Copy size={13} /></Button>}
+                  {i.status === 'pending' && <Button size="sm" variant="ghost" onClick={() => { void navigator.clipboard?.writeText(`https://app.admind.com/invite/${i.id}`); toast({ title: 'Invite link copied' }) }}><Copy size={13} /></Button>}
                   {(i.status === 'pending' || i.status === 'expired') && <Button size="sm" onClick={() => action.mutate({ id: i.id, action: 'resend' })}>Resend</Button>}
                   {i.status === 'pending' && <Button size="sm" variant="danger" onClick={() => action.mutate({ id: i.id, action: 'revoke' })}>Revoke</Button>}
                 </li>
@@ -262,7 +262,7 @@ function Notifications() {
           ))}
           {s.weeklyDigest && (
             <div className="py-3.5">
-              <Field label="Digest recipients" hint="Comma-separated. Only @belvadigital.com addresses can receive the internal digest." error={err ? `${err} isn't a @belvadigital.com address.` : undefined}>
+              <Field label="Digest recipients" hint="Comma-separated. Only @admind.com addresses can receive the internal digest." error={err ? `${err} isn't a @admind.com address.` : undefined}>
                 <Input value={recipients} invalid={!!err} onChange={(e) => { setRecipients(e.target.value); save.reset() }} />
               </Field>
             </div>
@@ -292,6 +292,19 @@ function Billing() {
   )
 }
 
+function Security() {
+  const me = useMe()
+  return (
+    <Card>
+      <CardHeader title="Account security" subtitle="Sign-in and protection for your account" />
+      <div className="grid gap-4 p-5 sm:grid-cols-2">
+        <div><p className="text-xs text-ink-soft">Email</p><p className="text-sm font-medium">{me.data?.user.email ?? '…'}</p></div>
+        <div><p className="text-xs text-ink-soft">Two-factor authentication</p><p className="text-sm font-medium">Not enabled</p></div>
+      </div>
+    </Card>
+  )
+}
+
 export default function SettingsPage() {
   const can = useCan()
   const tabs = useMemo(() => [
@@ -300,12 +313,13 @@ export default function SettingsPage() {
     { path: 'invitations', label: 'Invitations', show: can('admin.invitations'), el: <Invitations /> },
     { path: 'notifications', label: 'Notifications', show: can('admin.notifications'), el: <Notifications /> },
     { path: 'billing', label: 'Billing', show: true, el: <Billing /> },
+    { path: 'security', label: 'Security', show: true, el: <Security /> },
   ], [can])
   const visible = tabs.filter((t) => t.show)
   if (!can('nav.settings')) return <NoAccess />
   return (
     <div className="space-y-5">
-      <PageHeader title="Settings" subtitle="Organization-wide: Belva Digital"
+      <PageHeader title="Settings" subtitle="Organization-wide settings"
         tabs={<TabNav tabs={visible.map((t) => ({ to: `/settings/${t.path}`, label: t.label }))} />} />
       <Routes>
         <Route index element={<Navigate to={visible[0].path} replace />} />

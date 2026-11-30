@@ -4,8 +4,8 @@ import { useMe } from '@/api/hooks'
 import type { PermissionKey } from '@/api/types'
 
 /**
- * Permissions are resolved on the server (roles ∪, ∩ workspace grant, − client limits).
- * The client only reads the result. Org-level permissions live under '*'.
+ * The server works out permissions (roles, workspace grants, client limits). The client only reads the result.
+ * Org-wide permissions live under '*'.
  */
 export function useCan() {
   const { data: me } = useMe()
@@ -23,9 +23,9 @@ export function Can({ perm, ws, children, fallback = null }: { perm: PermissionK
 }
 
 /**
- * The Campaigns page is the single home for per-campaign data. Managers reach it through nav.campaigns;
- * read-only roles (Viewer, Client Viewer) through analytics.campaigns.view, which used to gate the old
- * Analytics → Campaigns tab. Editing (markup, targets) stays behind its own permissions.
+ * Campaigns is the one home for per-campaign data. Managers get there through nav.campaigns;
+ * read-only roles (Viewer, Client Viewer) get there through analytics.campaigns.view, which used to guard
+ * the old Analytics → Campaigns tab. Editing (markup, targets) has its own permissions.
  */
 export const CAMPAIGNS_PAGE_PERMS: PermissionKey[] = ['nav.campaigns', 'analytics.campaigns.view']
 
