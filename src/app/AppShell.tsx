@@ -252,7 +252,14 @@ export function AppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem(RAIL_KEY) === '1' } catch { return false } })
   const toggleRail = () => setCollapsed((v) => { try { localStorage.setItem(RAIL_KEY, v ? '0' : '1') } catch { /* ignore */ } return !v })
-  const slug = routeSlug ?? (loc.pathname.startsWith('/settings') ? lastWs() ?? undefined : undefined)
+  // The sidebar always needs a workspace for its links: the one in the URL, else the last one opened
+  // (if it still exists), else the first live one.
+  const workspaces = useWorkspaces()
+  const remembered = lastWs()
+  const slug = routeSlug
+    ?? (workspaces.data
+      ? (workspaces.data.find((w) => w.slug === remembered) ?? workspaces.data.find((w) => w.status === 'active') ?? workspaces.data[0])?.slug
+      : remembered ?? undefined)
   useEffect(() => { if (routeSlug) rememberWs(routeSlug) }, [routeSlug])
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPaletteOpen((v) => !v) } }
@@ -301,7 +308,7 @@ export function AppShell() {
             <button onClick={() => setNavOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-faint hover:bg-surface-sunken hover:text-ink" aria-label="Close menu"><X size={16} /></button>
           )}
         </div>
-        <WorkspaceSwitcher slug={slug} collapsed={c} />
+        <WorkspaceSwitcher slug={routeSlug} collapsed={c} />
         <nav className="mt-2 flex-1 overflow-y-auto overflow-x-visible pl-3 -ml-3">
           {slug ? (
             <>
