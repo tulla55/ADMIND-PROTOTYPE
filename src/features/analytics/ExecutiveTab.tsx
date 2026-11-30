@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useMetrics, usePacing, useWorkspace } from '@/api/hooks'
 import type { MetricKey, ProviderKey } from '@/api/types'
 import { useFilters } from '@/lib/filters'
@@ -54,16 +54,38 @@ export function ExecutiveTab() {
             </ResponsiveContainer>
           )}
         </ChartCard>
-        <ChartCard title="Spend by platform" subtitle={`Share of ${METRIC_LABEL[primary].toLowerCase()} in tooltip`} data={mix.data?.rows} loading={mix.isPending} error={mix.error}>
-          <ResponsiveContainer height={240}>
-            <BarChart data={mix.data?.rows} layout="vertical" margin={{ left: 8, right: 16 }}>
-              <CartesianGrid {...gridProps} horizontal={false} vertical />
-              <XAxis type="number" {...axisProps} tickFormatter={(v) => fmtMetric('spend', v).replace('KES ', '')} />
-              <YAxis type="category" dataKey="platform" {...axisProps} width={84} tickFormatter={(p) => PROVIDER_LABEL[p as ProviderKey] ?? p} />
-              <Tooltip formatter={(v) => fmtMetric('spend', Number(v), 'KES', false)} labelFormatter={(p) => PROVIDER_LABEL[p as ProviderKey] ?? String(p)} />
-              <Bar dataKey="spend" radius={[0, 4, 4, 0]}>{mix.data?.rows.map((r) => <Cell key={String(r.platform)} fill={PROVIDER_CHART[r.platform as ProviderKey]} />)}</Bar>
-            </BarChart>
-          </ResponsiveContainer>
+        <ChartCard title="Spend by platform" subtitle="Share of total spend" data={mix.data?.rows} loading={mix.isPending} error={mix.error}>
+          {mix.data && !mix.data.rows.length ? <EmptyState compact /> : (() => {
+            const rows = (mix.data?.rows ?? []).filter((r) => Number(r.spend) > 0)
+            const total = rows.reduce((t, r) => t + Number(r.spend), 0)
+            return (
+              <div>
+                <div className="relative">
+                  <ResponsiveContainer height={200}>
+                    <PieChart>
+                      <Tooltip formatter={(v) => [`${fmtMetric('spend', Number(v), 'KES', false)} (${total ? ((Number(v) / total) * 100).toFixed(1) : 0}%)`, 'Spend']} labelFormatter={(p) => PROVIDER_LABEL[p as ProviderKey] ?? String(p)} />
+                      <Pie data={rows} dataKey="spend" nameKey="platform" innerRadius="62%" outerRadius="92%" paddingAngle={2} stroke="none">
+                        {rows.map((r) => <Cell key={String(r.platform)} fill={PROVIDER_CHART[r.platform as ProviderKey]} />)}
+                      </Pie>
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-[0.75rem] text-ink-soft">Total spend</span>
+                    <span className="tabular text-[1.125rem] font-semibold text-ink">{fmtMetric('spend', total)}</span>
+                  </div>
+                </div>
+                <ul className="mt-3 space-y-1.5 text-[0.8125rem]">
+                  {rows.map((r) => (
+                    <li key={String(r.platform)} className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: PROVIDER_CHART[r.platform as ProviderKey] }} />
+                      <span className="flex-1 text-ink-mid">{PROVIDER_LABEL[r.platform as ProviderKey] ?? String(r.platform)}</span>
+                      <span className="tabular text-ink-soft">{total ? ((Number(r.spend) / total) * 100).toFixed(0) : 0}%</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })()}
         </ChartCard>
       </div>
       <Card>
