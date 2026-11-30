@@ -1,0 +1,44 @@
+@import '@fontsource-variable/inter';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { font-size: 80%; } /* 1rem = 12.8px; all rem sizing scales by 80% */
+html, body, #root { height: 100%; }
+body { @apply bg-canvas text-ink antialiased; font-feature-settings: 'cv11', 'ss01'; }
+h1, h2, h3 { @apply font-display; letter-spacing: -0.01em; }
+/* Numbers line up in columns everywhere they are compared: KPI values, table cells and headers, chart ticks, tooltips and legends. */
+.tabular, td, th, .num, .recharts-wrapper, .recharts-tooltip-wrapper { font-variant-numeric: tabular-nums; }
+.recharts-cartesian-axis-tick-value { font-variant-numeric: tabular-nums; }
+
+/* Interactive table rows: a crisp hover tint, and a visible ring when reached by keyboard. */
+.row-link { @apply cursor-pointer outline-none transition-colors hover:bg-brand-50/40; }
+.row-link:focus-visible { outline: none; box-shadow: inset 3px 0 0 theme('colors.brand.500'), inset 0 0 0 1px theme('colors.brand.200'); @apply bg-brand-50/50; }
+
+/* Active nav / selected state: a soft blue pill. */
+.marker-swipe { @apply rounded-xl bg-brand-50; }
+
+/* Dotted underline used for editable tokens in sentence builders ("is more than", "last 30 days"). */
+.token { @apply cursor-pointer border-b border-dashed border-brand-200 text-brand-600 hover:border-brand-500; }
+.token-muted { @apply cursor-pointer border-b border-dashed border-line text-ink hover:border-ink-faint; }
+
+/* Hatched fill for spans where an account has no usable data. */
+.hatch {
+  background-image: repeating-linear-gradient(135deg, theme('colors.nodata.500') 0 1px, transparent 1px 6px);
+  opacity: .45;
+}
+
+:focus-visible { outline: 2px solid theme('colors.brand.500'); outline-offset: 2px; }
+.bare-input:focus-visible { outline: none; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #D9DAE6; border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+input[type='checkbox'] { accent-color: theme('colors.brand.500'); }
+
+/* Numbers never wrap mid-value ("KES / 632,268"); narrow tables scroll instead. */
+td.tabular, td.text-right, th.text-right { white-space: nowrap; }
