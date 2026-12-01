@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Plus, PlugZap } from 'lucide-react'
 import { useMe, useWorkspaces } from '@/api/hooks'
-import { PROVIDER_LABEL, fmtDate } from '@/lib/format'
+import { fmtDate } from '@/lib/format'
 import { useCan } from '@/lib/permissions'
 import { Badge, Button, Card, Skeleton } from '@/components/ui'
-import { HealthBadge, PageHeader, ProviderDot } from '@/components/data'
+import { HealthBadge, PageHeader } from '@/components/data'
+import { ProviderLogos } from '@/components/data/ProviderLogos'
 import { ErrorPanel } from '@/components/states'
 
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening' }
@@ -33,13 +34,13 @@ export default function HomePage() {
                 </div>
                 <HealthBadge state={w.health} />
               </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {w.connectedSources.map((p) => <span key={p} className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-xs text-ink-soft"><ProviderDot provider={p} />{PROVIDER_LABEL[p]}</span>)}
-              </div>
+              <ProviderLogos providers={w.connectedSources} className="mt-3" />
               <p className="mt-3 text-xs text-ink-soft">Data through {fmtDate(w.dataThrough, { day: 'numeric', month: 'short', year: 'numeric' })}</p>
-              <div className="mt-auto flex gap-2 pt-4">
-                <Link to={`/w/${w.slug}/home`} className="flex-1"><Button className="w-full">Open <ArrowRight size={14} /></Button></Link>
-                {w.health !== 'ok' && <Link to={`/w/${w.slug}/datahub`}><Button variant="ghost">Fix data</Button></Link>}
+              <div className="mt-auto grid grid-cols-[1fr_auto] gap-2 pt-3">
+                <Link to={`/w/${w.slug}/home`}><Button className="w-full">Open <ArrowRight size={14} /></Button></Link>
+                {w.health !== 'ok'
+                  ? <Link to={`/w/${w.slug}/datahub`}><Button variant="ghost">Fix data</Button></Link>
+                  : <span aria-hidden className="invisible"><Button variant="ghost" tabIndex={-1}>Fix data</Button></span>}
               </div>
             </Card>
           ))}
